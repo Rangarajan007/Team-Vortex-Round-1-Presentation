@@ -1,0 +1,161 @@
+VOICE-TO-ACTION CLASH ROYALE CONTROLLER (ANDROID)
+=================================================
+
+Say what you want to play. The phone does it.
+
+    "Drop Valkyrie in the middle, then Fireball the right bridge."
+
+The app listens to your voice on the phone, finds those cards in your hand,
+checks your elixir, waits until you can afford them, taps the exact spot on the
+arena, and shows a small overlay with what it heard and what it played.
+
+This package is built for the E.D.I.T.H AI app (com.webapp.edithai), but it also
+runs on its own as a separate app.
+
+
+WHY THIS IS A ZIP AND NOT AN APK
+--------------------------------
+The Edith APK is a wrapper around an encrypted web bundle, and there is no source
+code for it here. An APK cannot be edited or re-signed safely, because a different
+signing key would stop it updating over the installed app. So this is shared as
+Android Studio source code instead. Anyone with the zip can build the APK
+themselves (steps below), or merge it into the Edith project when that project
+is available.
+
+
+WHAT IS IN THE ZIP
+------------------
+  clashcontroller/        The feature itself (an Android library)
+  app/                    A ready-to-build standalone app that uses it
+  integration/capacitor/  Optional bridge so Edith's web screens can use it
+  .github/workflows/      Builds the APK online on GitHub, no Android Studio needed
+  tools/                  Card list generator, voice model download script
+  README.md               The full technical guide
+
+
+WHAT IT DOES
+------------
+  Voice        Works offline with the Vosk voice model (about 40 MB). Falls back
+               to the phone's own recogniser if the model is missing.
+  Smart voice  Listens for your 8 card names and the command words, so it picks
+               "slot" instead of "lot". Wrongly heard words are also repaired
+               afterwards ("lift" becomes "left", "write" becomes "right").
+               You can add your own fixes in the app.
+  Cards        Knows 124 cards. Reads your four hand slots and the next card
+               from the screen (you teach it once by saying "learn hand ...").
+  Elixir       Reads the elixir bar and keeps track of it between screenshots.
+  Taps         Uses Android's accessibility service to drag a card onto the arena.
+  Overlay      Shows what it heard, what it played, how fast, your elixir and
+               your hand, and warns you about whatever is failing.
+  Self-test    The setup screen has lights and test buttons for the microphone,
+               screen reading and tapping, so you can see which part fails.
+
+
+WHAT YOU NEED
+-------------
+  - Android 7.0 or newer. Android 11 or newer is needed to read your hand and
+    elixir. On older phones, use slot commands such as "slot two right bridge".
+  - Clash Royale installed on the phone.
+  - To build: Android Studio (Meerkat 2024.3.1 or newer) with JDK 17,
+    or the GitHub option below.
+
+
+HOW TO BUILD AND INSTALL
+------------------------
+Option A: Android Studio
+  1. Unzip the file and open the folder "edith-clash-controller" in Android Studio.
+  2. Wait for Gradle sync to finish (the first time it downloads the voice model).
+  3. Press Run with your phone connected (USB debugging on),
+     or build an APK with:  ./gradlew :app:assembleDebug
+  No internet for Gradle? Download vosk-model-small-en-us-0.15.zip, copy it
+  (still zipped) into clashcontroller/voice-model/, and build again.
+  The app still builds without it; you can install the voice pack inside the
+  app instead.
+
+Option B: GitHub (no Android Studio)
+  1. Upload the whole project to a new GitHub repository. Use GitHub Desktop,
+     because the website uploader drops folders.
+  2. Open the Actions tab and run "Build APK".
+  3. Download the APK from the finished run.
+
+
+FIRST-TIME SETUP (about 3 minutes)
+----------------------------------
+Open the app. The big card at the top always shows the one next thing to do.
+  1. Turn on the accessibility service "Clash voice controller".
+     (If the switch is greyed out: Settings > Apps > this app > three dots >
+     Allow restricted settings.)
+  2. Allow the microphone.
+  3. Install the offline voice pack (or skip it). No internet? Pick the Vosk
+     model .zip from your phone.
+  4. Type your 8 deck cards, separated by commas, and save.
+  5. Calibrate: start a Training Camp battle, press the button, and drag the dots
+     onto the two bridges, your four cards and the two ends of the elixir bar.
+  6. Press start. Clash Royale opens and the overlay appears.
+  7. In your first battle say "learn hand" and your four cards from left to right,
+     for example: "learn hand hog rider musketeer fireball zap".
+
+
+VOICE COMMANDS
+--------------
+  drop valkyrie in the middle        Plays Valkyrie in the centre of your side
+  fireball the right bridge          Aims the spell at the right bridge
+  valkyrie middle then fireball      Plays both in order, each one waiting for
+    right bridge                     enough elixir
+  slot two left lane                 Plays the card in hand position 2
+  first card behind the king         Same, by position
+  cancel / never mind                Clears whatever is queued
+  pause / resume                     Stops and restarts actions
+  again                              Repeats the last play
+  double elixir / triple elixir      Fixes the elixir rate if it drifts
+  learn hand ...                     Teaches it your four cards
+
+
+IF SOMETHING GOES WRONG
+-----------------------
+  Voice does nothing        Press "Test microphone". Install the offline voice pack.
+  Hears the wrong word      Check "Understood as" in the mic test, then add a fix
+                            under "Words it mishears" (example: muskets = musketeer).
+                            You can also switch Listening style from Smart to Open.
+  Taps land in the wrong    Calibrate again, especially the two bridge dots.
+  place
+  Hand shows "?"            Say "learn hand ..." again during a battle.
+  Nothing is tapped         Turn on the accessibility service again (Android often
+                            switches it off after an update). Try "Tap, then tap"
+                            mode in Options.
+
+
+HONEST STATUS
+-------------
+Checked here:   115 automated tests pass (commands, card matching, voice word
+                repair, elixir, screen reading, geometry, voice pack installer).
+                The Android code was type-checked against stand-in classes, and
+                the voice model download step was tested offline.
+Not checked:    Anything on a real phone. The microphone, screenshots, taps, the
+                real Vosk model and Smart voice mode have not run on a device yet.
+                Expect to tune calibration and the elixir bar colours.
+
+
+IMPORTANT NOTES
+---------------
+  - Clash Royale's rules restrict automation and third-party tools. Every tap
+    here is something you asked for out loud, but the game can still treat
+    accessibility-driven input as a violation. Use a secondary account.
+  - Google Play has strict rules for apps that use the accessibility service. For
+    personal use, installing the APK directly avoids the review, not the
+    responsibility.
+  - The controller and Edith's own voice assistant cannot use the microphone at
+    the same time.
+  - The service only works with Clash Royale and never reads other apps.
+
+
+MERGING INTO EDITH
+------------------
+This needs the Edith Android project (the source the APK was built from).
+Steps are in README.md, section "Merging into Edith". In short: copy the
+clashcontroller folder in, add include(":clashcontroller") to settings, add
+implementation(project(":clashcontroller")) to the app module, and add a way to
+open the setup screen.
+
+
+Attached Model images for reference
