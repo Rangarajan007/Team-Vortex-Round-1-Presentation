@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Only used to download the offline voice pack when you tap "Install" on the setup screen. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <!-- Android 11+ package visibility, so the setup screen can open Clash Royale. -->
+    <queries>
+        <package android:name="com.supercell.clashroyale" />
+        <!-- Android 11+ package visibility: lets the app check that a speech recogniser and a text-to-speech engine exist. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
+    <application>
+        <!-- No LAUNCHER filter here: the host app decides where this screen is reachable from. -->
+        <activity
+            android:name=".ui.ClashControllerActivity"
+            android:exported="true"
+            android:label="Clash voice controller"
+            android:theme="@style/Theme.ClashController" />
+
+        <service
+            android:name=".service.ClashVoiceService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <service
+            android:name=".service.ClashAccessibilityService"
+            android:exported="true"
+            android:label="@string/clash_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/clash_accessibility_service" />
+        </service>
+    </application>
+</manifest>
